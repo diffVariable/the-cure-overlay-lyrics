@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>the cure — glitch overlay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=VT323&family=Major+Mono+Display&family=Fraunces:ital,opsz,wght@1,9..144,300..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: #1a1825;
+        user-select: none;
+        cursor: none;
+        font-family: "VT323", monospace;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse at center,
+          transparent 30%,
+          rgba(0, 0, 0, 0.5) 100%
+        );
+        z-index: 20;
+        opacity: 0;
+        transition: opacity 0.4s ease-out;
+      }
+      body.glitching::after {
+        opacity: 1;
+      }
+
+      /* ── RED STRINGS OF FATE ── */
+      .strings-svg {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: 45;
+        opacity: 0;
+        transition: opacity 0.5s ease-out;
+      }
+      .strings-svg.active {
+        opacity: 1;
+      }
+
+      .string-path {
+        fill: none;
+        stroke: #ff1744;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 6px rgba(255, 23, 68, 0.85))
+          drop-shadow(0 0 14px rgba(255, 0, 60, 0.5));
+        stroke-dasharray: 2000;
+        stroke-dashoffset: 2000;
+      }
+
+      .strings-svg.active .string-path {
+        animation: draw-string 2.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+      }
+      .strings-svg.active .string-path:nth-child(2) {
+        animation-delay: 0.15s;
+        animation-duration: 2.8s;
+      }
+      .strings-svg.active .string-path:nth-child(3) {
+        animation-delay: 0.3s;
+        animation-duration: 2.2s;
+      }
+      .strings-svg.active .string-path:nth-child(4) {
+        animation-delay: 0.45s;
+        animation-duration: 3s;
+      }
+      .strings-svg.active .string-path:nth-child(5) {
+        animation-delay: 0.6s;
+        animation-duration: 2.5s;
+      }
+
+      @keyframes draw-string {
+        0% {
+          stroke-dashoffset: 2000;
+          opacity: 0;
+        }
+        15% {
+          opacity: 1;
+        }
+        70% {
+          stroke-dashoffset: 0;
+          opacity: 1;
+        }
+        100% {
+          stroke-dashoffset: 0;
+          opacity: 0.7;
+        }
+      }
+
+      /* knot/dot at string endpoints */
+      .string-knot {
+        fill: #ff1744;
+        filter: drop-shadow(0 0 8px rgba(255, 23, 68, 0.9));
+        opacity: 0;
+      }
+      .strings-svg.active .string-knot {
+        animation: knot-pop 0.6s ease-out forwards;
+        animation-delay: 2s;
+      }
+      @keyframes knot-pop {
+        0% {
+          opacity: 0;
+          transform: scale(0);
+          transform-origin: center;
+        }
+        60% {
+          opacity: 1;
+          transform: scale(1.4);
+        }
+        100% {
+          opacity: 0.9;
+          transform: scale(1);
+        }
+      }
+
+      /* gentle sway on the strings */
+      .strings-svg.active {
+        animation: gentle-sway 4s ease-in-out infinite;
+      }
+      @keyframes gentle-sway {
+        0%,
+        100% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+        50% {
+          transform: translate(2px, -3px) rotate(0.3deg);
+        }
+      }
+
+      .lyric {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: "Fraunces", serif;
+        font-style: italic;
+        font-weight: 400;
+        color: #fff;
+        text-align: center;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        pointer-events: none;
+        opacity: 0;
+        white-space: pre-line;
+        max-width: 90vw;
+        z-index: 100;
+        text-shadow:
+          0 0 25px rgba(255, 100, 150, 0.75),
+          0 0 60px rgba(255, 50, 100, 0.5),
+          0 0 120px rgba(255, 0, 80, 0.3);
+        font-size: clamp(48px, 7vw, 120px);
+      }
+
+      .lyric .red {
+        color: #ff3355;
+      }
+
+      .lyric::before,
+      .lyric::after {
+        content: attr(data-text);
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+      }
+
+      .lyric.active {
+        animation: lyric-in 1.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      .lyric.active::before {
+        color: #ff0044;
+        animation: glitch-r 1.8s steps(1) forwards;
+        mix-blend-mode: screen;
+      }
+      .lyric.active::after {
+        color: #00ffee;
+        animation: glitch-b 1.8s steps(1) forwards;
+        mix-blend-mode: screen;
+      }
+
+      @keyframes lyric-in {
+        0% {
+          opacity: 0;
+          transform: translate(-50%, -50%) scale(0.85) skewX(0deg);
+          filter: blur(20px);
+        }
+        8% {
+          opacity: 1;
+          transform: translate(-52%, -50%) scale(1.05) skewX(-3deg);
+          filter: blur(0);
+        }
+        12% {
+          transform: translate(-48%, -51%) scale(0.98) skewX(2deg);
+        }
+        18% {
+          transform: translate(-51%, -49%) scale(1.02) skewX(-1deg);
+        }
+        25%,
+        100% {
+          opacity: 1;
+          transform: translate(-50%, -50%) scale(1) skewX(0deg);
+          filter: blur(0);
+        }
+      }
+
+      @keyframes glitch-r {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0);
+        }
+        5% {
+          opacity: 1;
+          transform: translate(-8px, 2px);
+        }
+        8% {
+          transform: translate(6px, -3px);
+        }
+        11% {
+          transform: translate(-4px, 1px);
+        }
+        14% {
+          transform: translate(7px, -2px);
+        }
+        20% {
+          opacity: 0.4;
+          transform: translate(-2px, 0);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(0, 0);
+        }
+      }
+
+      @keyframes glitch-b {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0);
+        }
+        5% {
+          opacity: 1;
+          transform: translate(8px, -2px);
+        }
+        8% {
+          transform: translate(-6px, 3px);
+        }
+        11% {
+          transform: translate(4px, -1px);
+        }
+        14% {
+          transform: translate(-7px, 2px);
+        }
+        20% {
+          opacity: 0.4;
+          transform: translate(2px, 0);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(0, 0);
+        }
+      }
+
+      .scanlines {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 50;
+        opacity: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.15) 0px,
+          rgba(0, 0, 0, 0.15) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      }
+      .scanlines.active {
+        animation: scan-flicker 1.8s ease-out forwards;
+      }
+
+      @keyframes scan-flicker {
+        0% {
+          opacity: 0;
+        }
+        5% {
+          opacity: 0.6;
+        }
+        10% {
+          opacity: 0.2;
+        }
+        15% {
+          opacity: 0.7;
+        }
+        25%,
+        75% {
+          opacity: 0.35;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      .veins {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 40;
+        opacity: 0;
+        background:
+          radial-gradient(
+            ellipse at 20% 30%,
+            rgba(255, 0, 50, 0.55) 0%,
+            transparent 40%
+          ),
+          radial-gradient(
+            ellipse at 80% 70%,
+            rgba(255, 20, 80, 0.5) 0%,
+            transparent 45%
+          ),
+          radial-gradient(
+            ellipse at 50% 50%,
+            rgba(220, 0, 60, 0.35) 0%,
+            transparent 60%
+          );
+        mix-blend-mode: screen;
+      }
+      .veins.active {
+        animation: vein-pulse 1.8s ease-out forwards;
+      }
+
+      @keyframes vein-pulse {
+        0% {
+          opacity: 0;
+          transform: scale(1.1);
+        }
+        10% {
+          opacity: 0.85;
+          transform: scale(1);
+        }
+        20% {
+          opacity: 0.4;
+        }
+        30% {
+          opacity: 0.7;
+        }
+        80% {
+          opacity: 0.5;
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1.05);
+        }
+      }
+
+      .rgb-shift {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 30;
+        opacity: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 0, 100, 0.08) 0%,
+          transparent 50%,
+          rgba(0, 200, 255, 0.08) 100%
+        );
+      }
+      .rgb-shift.active {
+        animation: rgb-flash 1.8s ease-out forwards;
+      }
+
+      @keyframes rgb-flash {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        5% {
+          opacity: 1;
+        }
+        15% {
+          opacity: 0.3;
+        }
+        25% {
+          opacity: 0.7;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .system-readout {
+        position: fixed;
+        top: 24px;
+        left: 24px;
+        font-family: "VT323", monospace;
+        font-size: 16px;
+        color: #ff3355;
+        opacity: 0;
+        z-index: 90;
+        letter-spacing: 1px;
+        text-shadow: 0 0 8px rgba(255, 51, 85, 0.6);
+        line-height: 1.4;
+        pointer-events: none;
+      }
+      .system-readout.active {
+        animation: readout-in 1.8s ease-out forwards;
+      }
+
+      @keyframes readout-in {
+        0%,
+        100% {
+          opacity: 0;
+        }
+        10%,
+        70% {
+          opacity: 0.9;
+        }
+      }
+
+      .system-readout .blink {
+        animation: blink 0.4s steps(1) infinite;
+      }
+      @keyframes blink {
+        0%,
+        50% {
+          opacity: 1;
+        }
+        51%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      .vitals {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        font-family: "Major Mono Display", monospace;
+        font-size: 12px;
+        color: rgba(255, 100, 130, 0.85);
+        opacity: 0;
+        z-index: 90;
+        letter-spacing: 2px;
+        text-align: right;
+        line-height: 1.6;
+        pointer-events: none;
+        text-shadow: 0 0 10px rgba(255, 50, 100, 0.4);
+      }
+      .vitals.active {
+        animation: readout-in 1.8s ease-out forwards;
+      }
+
+      .flash {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+        pointer-events: none;
+        z-index: 95;
+        opacity: 0;
+      }
+      .flash.active {
+        animation: flash-hit 0.4s ease-out forwards;
+      }
+      @keyframes flash-hit {
+        0% {
+          opacity: 0;
+        }
+        8% {
+          opacity: 0.85;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="veins" id="veins"></div>
+    <div class="rgb-shift" id="rgb"></div>
+
+    <!-- ── RED STRINGS OF FATE ── -->
+    <svg
+      class="strings-svg"
+      id="strings"
+      viewBox="0 0 1920 1080"
+      preserveAspectRatio="none"
+    >
+      <!-- 5 winding red strings drawing themselves across the screen.
+           Each path uses random-feeling bezier curves to feel organic, not geometric. -->
+      <path
+        class="string-path"
+        stroke-width="2"
+        d="M -50,180 C 280,40 520,420 780,260 S 1240,90 1480,340 S 1820,620 1980,510"
+      />
+      <path
+        class="string-path"
+        stroke-width="1.5"
+        d="M -50,920 C 240,1080 580,720 880,860 S 1380,1040 1620,820 S 1880,640 1980,720"
+      />
+      <path
+        class="string-path"
+        stroke-width="1.2"
+        d="M 960,-50 C 880,180 1140,340 980,520 S 720,720 1040,880 S 1200,1040 980,1130"
+      />
+      <path
+        class="string-path"
+        stroke-width="1.8"
+        d="M -50,560 C 220,420 480,680 740,540 S 1100,360 1380,580 S 1700,780 1980,640"
+      />
+      <path
+        class="string-path"
+        stroke-width="1"
+        d="M 280,-50 C 420,240 180,460 360,640 S 600,840 480,1080"
+        opacity="0.7"
+      />
+
+      <!-- knots/dots at intersection points -->
+      <circle class="string-knot" cx="780" cy="260" r="5" />
+      <circle class="string-knot" cx="1480" cy="340" r="4" />
+      <circle class="string-knot" cx="880" cy="860" r="5" />
+      <circle class="string-knot" cx="1040" cy="880" r="4" />
+      <circle class="string-knot" cx="740" cy="540" r="5" />
+    </svg>
+
+    <div class="scanlines" id="scan"></div>
+    <div class="flash" id="flash"></div>
+
+    <div class="system-readout" id="readout">
+      <div>&gt; SYSTEM_BREACH detected</div>
+      <div>&gt; heart.exe has stopped responding</div>
+      <div>&gt; antidote_not_found<span class="blink">_</span></div>
+    </div>
+
+    <div class="vitals" id="vitals">
+      <div>♡ bpm :: 0 4 4</div>
+      <div>poison level :: 9 8 %</div>
+      <div>cure :: null</div>
+    </div>
+
+    <div class="lyric" id="lyric" data-text=""></div>
+
+    <script>
+      // ─── CONFIG ─────────────────────────────────
+      const STARTUP_DELAY_MS = 200;
+      const PAUSE_AFTER_MS = 1500;
+      const INTERVAL_MINUTES = 5;
+      // ────────────────────────────────────────────
+
+      const chorus = [
+        {
+          text: "but my head is full of\n<span class='red'>poison</span>",
+          duration: 3000,
+          readout: [
+            "&gt; toxicity_check: FAILED",
+            "&gt; head.status = poisoned",
+            "&gt; flushing... <span class='blink'>_</span>",
+          ],
+          bpm: "1 4 2",
+          poison: "8 4 %",
+        },
+        {
+          text: "and my heart is full of\n<span class='red'>doubt</span>",
+          duration: 3000,
+          readout: [
+            "&gt; heart.scan() running",
+            "&gt; result: full_of_doubt",
+            "&gt; retry? y/n <span class='blink'>_</span>",
+          ],
+          bpm: "0 4 4",
+          poison: "8 9 %",
+        },
+        {
+          text: "i got <span class='red'>toxins</span>\nin my bloodstream",
+          duration: 3000,
+          readout: [
+            "&gt; bloodstream :: contaminated",
+            "&gt; toxin level: critical",
+            "&gt; please stand by <span class='blink'>_</span>",
+          ],
+          bpm: "1 5 8",
+          poison: "9 4 %",
+        },
+        {
+          text: "you tried to <span class='red'>suck</span>\nthem out",
+          duration: 3000,
+          readout: [
+            "&gt; bloodstream :: contaminated",
+            "&gt; toxin level: critical",
+            "&gt; please stand by <span class='blink'>_</span>",
+          ],
+          bpm: "1 5 8",
+          poison: "9 4 %",
+        },
+        {
+          text: "and it feels like <span class='red'>medication</span>",
+          duration: 3000,
+          readout: [
+            "&gt; bloodstream :: contaminated",
+            "&gt; toxin level: critical",
+            "&gt; please stand by <span class='blink'>_</span>",
+          ],
+          bpm: "1 5 8",
+          poison: "9 4 %",
+        },
+        {
+          text: "and it's <span class='red'>good</span>\nfor me i'm sure",
+          duration: 3000,
+          readout: [
+            "&gt; bloodstream :: contaminated",
+            "&gt; toxin level: critical",
+            "&gt; please stand by <span class='blink'>_</span>",
+          ],
+          bpm: "1 5 8",
+          poison: "9 4 %",
+        },
+        {
+          text: "but it don't matter how\nyour love feels <span class='red'>anymore</span>",
+          duration: 5500,
+          readout: [
+            "&gt; love.feels() = irrelevant",
+            "&gt; deprecated_emotion",
+            "&gt; uninstalling... <span class='blink'>_</span>",
+          ],
+          bpm: "0 3 2",
+          poison: "9 7 %",
+        },
+        {
+          text: "it'll never be\nthe <span class='red'>cure</span>",
+          duration: 5000,
+          readout: [
+            "&gt; cure.exe :: NULL",
+            "&gt; process terminated",
+            "&gt; goodbye <span class='blink'>_</span>",
+          ],
+          bpm: "0 0 0",
+          poison: "9 9 %",
+        },
+        {
+          text: "it'll never be\nthe <span class='red'>cure</span>",
+          duration: 5000,
+          readout: [
+            "&gt; cure.exe :: NULL",
+            "&gt; process terminated",
+            "&gt; goodbye <span class='blink'>_</span>",
+          ],
+          bpm: "0 0 0",
+          poison: "9 9 %",
+        },
+      ];
+
+      const lyric = document.getElementById("lyric");
+      const veins = document.getElementById("veins");
+      const rgb = document.getElementById("rgb");
+      const scan = document.getElementById("scan");
+      const flash = document.getElementById("flash");
+      const readout = document.getElementById("readout");
+      const vitals = document.getElementById("vitals");
+      const strings = document.getElementById("strings");
+
+      let pendingTimeouts = [];
+      let intervalId = null;
+      let isPlaying = false;
+
+      function safeTimeout(fn, ms) {
+        const id = setTimeout(fn, ms);
+        pendingTimeouts.push(id);
+        return id;
+      }
+
+      function clearPendingTimeouts() {
+        pendingTimeouts.forEach((id) => clearTimeout(id));
+        pendingTimeouts = [];
+      }
+
+      function clearAllTimers() {
+        clearPendingTimeouts();
+        if (intervalId !== null) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+      }
+
+      function showLine(line) {
+        lyric.innerHTML = line.text;
+        lyric.setAttribute("data-text", line.text.replace(/<[^>]*>/g, ""));
+
+        readout.innerHTML = line.readout.map((l) => `<div>${l}</div>`).join("");
+
+        vitals.innerHTML = `
+          <div>♡ bpm :: ${line.bpm}</div>
+          <div>poison level :: ${line.poison}</div>
+          <div>cure :: null</div>
+        `;
+
+        [lyric, veins, rgb, scan, flash, readout, vitals].forEach((el) => {
+          el.classList.remove("active");
+          void el.offsetWidth;
+          el.classList.add("active");
+        });
+      }
+
+      function clearScreen() {
+        [lyric, veins, rgb, scan, flash, readout, vitals, strings].forEach(
+          (el) => {
+            el.classList.remove("active");
+          },
+        );
+        document.body.classList.remove("glitching");
+        pendingTimeouts = [];
+        isPlaying = false;
+      }
+
+      function playChorus() {
+        if (isPlaying) return;
+        isPlaying = true;
+        document.body.classList.add("glitching");
+
+        // Trigger the strings to draw at the start of the chorus.
+        // Force re-flow so the animation re-fires if it was already active.
+        strings.classList.remove("active");
+        void strings.offsetWidth;
+        strings.classList.add("active");
+
+        let cumulative = 0;
+        chorus.forEach((line) => {
+          const startAt = cumulative;
+          safeTimeout(() => showLine(line), startAt);
+          cumulative += line.duration;
+        });
+
+        safeTimeout(clearScreen, cumulative + PAUSE_AFTER_MS);
+      }
+
+      function startScheduler(initialDelay) {
+        safeTimeout(() => {
+          playChorus();
+          intervalId = setInterval(playChorus, INTERVAL_MINUTES * 60 * 1000);
+        }, initialDelay);
+      }
+
+      function resetEverything() {
+        clearAllTimers();
+        clearScreen();
+        startScheduler(STARTUP_DELAY_MS);
+      }
+
+      window.addEventListener("load", () => {
+        startScheduler(STARTUP_DELAY_MS);
+      });
+
+      window.addEventListener("click", playChorus);
+      window.addEventListener("keydown", (e) => {
+        if (["F11", "F5", "Escape"].includes(e.key)) return;
+        if (e.key === "r" || e.key === "R") {
+          resetEverything();
+          return;
+        }
+        playChorus();
+      });
+    </script>
+  </body>
+</html>
