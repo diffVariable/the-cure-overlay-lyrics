@@ -1,5 +1,7 @@
 # the cure :: glitch overlay 🩷
 
+<img width="1918" height="1000" alt="image" src="https://github.com/user-attachments/assets/0765469e-5d2e-4cab-ac86-672f2976fefa" />
+
 A transparent, always-on-top desktop overlay that flashes the chorus of **Olivia Rodrigo's "the cure"** across your screen every N minutes while you work. Lyrics arrive with a chromatic-aberration glitch, red strings of fate drawing themselves across the screen, scanlines, RGB shift, a fake "system breach" readout, and live vitals (bpm / poison level / cure).
 
 It's a vibe overlay. You film/code/study underneath it.
@@ -19,7 +21,7 @@ It's a vibe overlay. You film/code/study underneath it.
 Clone the repo and `cd` into it:
 
 ```bash
-git clone <this-repo-url> cure
+git clone https://github.com/diffVariable/the-cure-overlay-lyrics.git
 cd cure
 chmod +x cure-loop.sh   # only needed once
 ./cure-loop.sh
